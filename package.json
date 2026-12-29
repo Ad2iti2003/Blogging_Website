@@ -2,11 +2,20 @@
   "name": "inkwell-blog-app",
   "version": "1.0.0",
   "private": true,
-  "description": "InkWell — Full-stack Blogging Platform (React + Vite, Node.js + Express, MongoDB)",
+  "description": "InkWell — Hybrid Articles, Communities & Q&A Platform (React + Vite, Express / Netlify Functions, MongoDB)",
   "scripts": {
-    "dev:backend": "node backend/src/index.js",
+    "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
     "build:frontend": "npm --prefix frontend run build",
-    "seed": "node backend/src/seed.js"
+    "seed": "npm --prefix backend run seed"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.10.1",
+    "serverless-http": "^3.2.0"
   }
 }
