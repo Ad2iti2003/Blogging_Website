@@ -467,7 +467,9 @@ If you're spending 3–4 weeks building one flagship platform, what signals *rea
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await mongoose.connect(MONGODB_URI);
-  await seedIfEmpty();
-  await mongoose.disconnect();
+  (async () => {
+    await mongoose.connect(MONGODB_URI);
+    await seedIfEmpty();
+    await mongoose.disconnect();
+  })();
 }
