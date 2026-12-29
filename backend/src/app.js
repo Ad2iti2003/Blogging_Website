@@ -7,12 +7,16 @@ import jwt from 'jsonwebtoken';
 import { User, Community, Post, Comment, Answer } from './models.js';
 import { JWT_SECRET, optionalAuth, requireAuth } from './middleware/auth.js';
 import { seedIfEmpty } from './seed.js';
+import { attachMemoryRoutes } from './memoryRoutes.js';
+
+const USE_MEMORY_DB = !process.env.MONGODB_URI || process.env.USE_MEMORY_DB === 'true';
 
 let connectPromise = null;
 let seeded = false;
 
 export async function ensureConnected() {
-  const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/inkwell_blog';
+  if (USE_MEMORY_DB) return null;
+  const mongoUri = process.env.MONGODB_URI;
   if (mongoose.connection.readyState === 1) {
     if (!seeded) {
       seeded = true;
@@ -218,6 +222,11 @@ app.use(
 );
 app.use(express.json({ limit: '5mb' }));
 
+// Mount temporary in-memory DB routes when MONGODB_URI is not set, or real MongoDB routes when configured
+if (USE_MEMORY_DB) {
+  console.log('[InkWell] Running with built-in temporary in-memory database (no external DB required).');
+  attachMemoryRoutes(app);
+} else {
 // Ensure DB connection before API handlers (essential for serverless cold starts)
 app.use(async (_req, res, next) => {
   try {
@@ -952,3 +961,4 @@ app.get('/api/users/:username', optionalAuth, async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+}
